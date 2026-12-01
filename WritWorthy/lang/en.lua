@@ -198,6 +198,7 @@ WritWorthy.I18N["static"]["en"] = {
   ["title_writ_inventory_player"] = "Writ Inventory: %s",
   ["title_writ_inventory_player_bank"] = "Writ Inventory: %s + bank",
   ["tooltip_crafted"] = "crafting completed",
+  ["menu_print_mats"] = "WritWorthy: print materials to chat",
   ["tooltip_mat_total"] = "Mat total",
   ["tooltip_per_voucher"] = "Per voucher",
   ["tooltip_purchase"] = "Purchase",

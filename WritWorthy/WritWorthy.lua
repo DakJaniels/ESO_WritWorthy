@@ -325,6 +325,79 @@ function WritWorthy.MatHaveCtTooltipText(mat_list)
   return table.concat(elements, "\n")
 end
 
+-- Print one writ's material list and prices to chat, headed by the writ's link
+--
+-- unique_id (optional): for writs in bags, can carry a "use mimic stone" choice.
+-- purchase_gold (optional): guild store price, added to the total.
+function WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
+  if GetItemLinkItemType(item_link) ~= ITEMTYPE_MASTER_WRIT then
+    return
+  end
+  local mat_list, _, parser = WritWorthy.ToMatKnowList(item_link)
+  d("WritWorthy: " .. tostring(item_link))
+  if not (parser and mat_list) then
+    d("  " .. tostring((parser and parser.mat_list_fail_reason) or WW.Str("err_could_not_parse")))
+    return
+  end
+  local use_mimic = false
+  if unique_id and WritWorthyInventoryList then
+    use_mimic = WritWorthyInventoryList:IsUseMimic({ unique_id = unique_id })
+  end
+  local voucher_ct = WritWorthy.ToVoucherCount(item_link)
+  local mat_gold = WritWorthy.MatRow.ListDump(mat_list, use_mimic, voucher_ct)
+  if purchase_gold and mat_gold then
+    local total = mat_gold + purchase_gold
+    local line = string.format("+ %sg purchase = %sg", Util.ToMoney(purchase_gold), Util.ToMoney(total))
+    if voucher_ct and 0 < voucher_ct then
+      line = line .. string.format(" · %sg/voucher", Util.ToMoney(total / voucher_ct))
+    end
+    d(line)
+  end
+end
+
+-- Return item_link, unique_id, purchase_gold for the item under a right-clicked inventory slot.
+-- Bag/bank slots have a unique_id; guild store slots have a purchase_gold instead.
+local function context_menu_item(inventorySlot)
+  local slot_type = ZO_InventorySlot_GetType(inventorySlot)
+  if slot_type == SLOT_TYPE_TRADING_HOUSE_ITEM_RESULT then
+    local index = ZO_Inventory_GetSlotIndex(inventorySlot)
+    local _, _, _, _, _, _, purchase_gold = GetTradingHouseSearchResultItemInfo(index)
+    return GetTradingHouseSearchResultItemLink(index), nil, purchase_gold
+  elseif slot_type == SLOT_TYPE_TRADING_HOUSE_ITEM_LISTING then
+    local index = ZO_Inventory_GetSlotIndex(inventorySlot)
+    return GetTradingHouseListingItemLink(index)
+  end
+  local bag_id, slot_index = ZO_Inventory_GetBagAndIndex(inventorySlot)
+  if bag_id and slot_index then
+    return GetItemLink(bag_id, slot_index), WritWorthy.UniqueID(bag_id, slot_index)
+  end
+end
+
+-- Right-click "Print materials to chat" on master writs in bags/bank and the guild store.
+-- Only does anything if opt dep LibCustomMenu is installed.
+function WritWorthy.AddInventoryContextMenu()
+  local menu = LibCustomMenu
+  if not menu then
+    return
+  end
+  menu:RegisterContextMenu(
+    function(inventorySlot, slotActions)
+      local item_link, unique_id, purchase_gold = context_menu_item(inventorySlot)
+      if not (item_link and ITEMTYPE_MASTER_WRIT == GetItemLinkItemType(item_link)) then
+        return
+      end
+      AddCustomMenuItem(
+        WW.Str("menu_print_mats"),
+        function()
+          WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
+        end,
+        MENU_ADD_OPTION_LABEL
+      )
+    end,
+    menu.CATEGORY_LATE
+  )
+end
+
 local function can_dump_matlist(enable, parser)
   if enable == WW.Str("lam_mat_list_all") then
     return true
@@ -362,7 +435,7 @@ function WritWorthy.TooltipInsertOurText(control, item_link, purchase_gold, uniq
   end
 
   if can_dump_matlist(WritWorthy.savedVariables.enable_mat_list_chat, parser) then
-    WritWorthy.MatRow.ListDump(mat_list)
+    WritWorthy.DumpWritMats(item_link, unique_id or control.WritWorthy_UniqueId, purchase_gold)
     --WritWorthy.KnowDump(know_list)
   end
   local mat_have_text = WritWorthy.MatHaveCtTooltipText(mat_list)
@@ -957,6 +1030,7 @@ function WritWorthy:Initialize()
   ZO_CreateStringId("SI_BINDING_NAME_WritWorthyUI_ToggleUI", WW.Str("keybind_writworthy"))
 
   WritWorthy.TooltipInterceptInstall()
+  WritWorthy.AddInventoryContextMenu()
   self:CreateSettingsWindow()
 
   WritWorthy.InventoryList = WritWorthyInventoryList:New()

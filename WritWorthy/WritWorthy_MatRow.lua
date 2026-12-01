@@ -128,17 +128,33 @@ end
 
 -- list functions ------------------------------------------------------------
 
-function MatRow.ListDump(mat_list)
+-- Print one line per material, then the total.
+--
+-- use_mimic:  optional. If true, ignore style mats (can_mimic) price.
+-- voucher_ct: optional. If > 0, the total line includes gold per voucher.
+function MatRow.ListDump(mat_list, use_mimic, voucher_ct)
   if not mat_list then
     return
   end
   local ToMoney = WritWorthy.Util.ToMoney
+  local filtered = {}
   for _, row in ipairs(mat_list) do
-    local row_total = row:Total()
-    d(ToMoney(row_total) .. "g = " .. tostring(row.ct) .. "x " .. ToMoney(row.mm) .. "g " .. tostring(row.link))
+    if use_mimic and row.can_mimic then
+      d("  mimic: " .. tostring(row.ct) .. "x " .. tostring(WritWorthy.LINK["mimic"])
+        .. " instead of " .. tostring(row.link))
+    else
+      table.insert(filtered, row)
+      d("  " .. ToMoney(row:Total()) .. "g = " .. tostring(row.ct) .. "x "
+        .. ToMoney(row.mm) .. "g " .. tostring(row.link))
+    end
   end
-  local total = MatRow.ListTotal(mat_list)
-  d(ToMoney(total) .. "g total")
+  local total = MatRow.ListTotal(filtered)
+  local line = ToMoney(total) .. "g total"
+  if total and voucher_ct and 0 < voucher_ct then
+    line = line .. string.format(" · %sg/voucher (%d vouchers)", ToMoney(total / voucher_ct), voucher_ct)
+  end
+  d(line)
+  return total
 end
 
 function MatRow.ListTotal(mat_list)
