@@ -478,8 +478,21 @@ function WritWorthyInventoryList_Cell_OnMouseExit(cell_control)
   ZO_Tooltips_HideTextTooltip()
 end
 
-function WritWorthyInventoryList_Cell_OnMouseDown(cell_control)
+function WritWorthyInventoryList_Cell_OnMouseDown(cell_control, button)
   if not (cell_control and cell_control.inventory_data and cell_control.inventory_data.item_link) then
+    return
+  end
+  if button == MOUSE_BUTTON_INDEX_RIGHT then
+    local item_link = cell_control.inventory_data.item_link
+    local unique_id = cell_control.inventory_data.unique_id
+    ClearMenu()
+    AddMenuItem(
+      WritWorthy.Str("menu_print_mats"),
+      function()
+        WritWorthy.DumpWritMats(item_link, unique_id)
+      end
+    )
+    ShowMenu(cell_control)
     return
   end
   -- Inject this item's unique_id so that our
