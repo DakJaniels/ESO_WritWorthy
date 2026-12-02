@@ -482,7 +482,7 @@ function WritWorthyInventoryList_Cell_OnMouseDown(cell_control, button)
   if not (cell_control and cell_control.inventory_data and cell_control.inventory_data.item_link) then
     return
   end
-  if button == MOUSE_BUTTON_INDEX_RIGHT then
+  if button == MOUSE_BUTTON_INDEX_RIGHT and WritWorthy.IsMatListContextEnabled() then
     local item_link = cell_control.inventory_data.item_link
     local unique_id = cell_control.inventory_data.unique_id
     ClearMenu()
@@ -703,19 +703,19 @@ function WritWorthyInventoryList:IsCompleted(inventory_data)
 end
 
 -- Total material cost for the whole writ.
--- If the user chose to use a Crown Mimic Stone, remove the style material costs.
+-- If the user chose a Crown Mimic Stone, price that stone instead of the style material.
 function WritWorthyInventoryList:GetMatGold(inventory_data)
+  if not (inventory_data and inventory_data.parser) then
+    return
+  end
   local mat_list = inventory_data.parser:ToMatList()
-  if not self:IsUseMimic(inventory_data) then
-    return WritWorthy.MatRow.ListTotal(mat_list)
+  if not mat_list then
+    return
   end
-  local filtered = {}
-  for _, mat_row in ipairs(mat_list) do
-    if not mat_row.can_mimic then
-      table.insert(filtered, mat_row)
-    end
+  if self:IsUseMimic(inventory_data) then
+    mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
   end
-  return WritWorthy.MatRow.ListTotal(filtered)
+  return WritWorthy.MatRow.ListTotal(mat_list)
 end
 
 -- Material cost per voucher for the whole writ, the same figure that the
