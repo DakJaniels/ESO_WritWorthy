@@ -128,27 +128,43 @@ end
 
 -- list functions ------------------------------------------------------------
 
+-- Replace each style material (can_mimic) with a Crown Mimic Stone of the same count.
+-- Same swap as WritWorthy.MatUI:BuildMasterlist, which prices WritWorthy.LINK["mimic"].
+function MatRow.SubstituteMimicStone(mat_list)
+  if not mat_list then
+    return
+  end
+  local mimic_link = WritWorthy.LINK["mimic"]
+  local substituted = {}
+  for _, mat_row in ipairs(mat_list) do
+    if mat_row and mat_row.can_mimic then
+      local mimic_row = MatRow:FromLink(mimic_link, mat_row.ct)
+      table.insert(substituted, mimic_row or mat_row)
+    else
+      table.insert(substituted, mat_row)
+    end
+  end
+  return substituted
+end
+
 -- Print one line per material, then the total.
 --
--- use_mimic:  optional. If true, ignore style mats (can_mimic) price.
+-- use_mimic:  optional. If true, price a Crown Mimic Stone instead of each style mat.
 -- voucher_ct: optional. If > 0, the total line includes gold per voucher.
 function MatRow.ListDump(mat_list, use_mimic, voucher_ct)
   if not mat_list then
     return
   end
-  local ToMoney = WritWorthy.Util.ToMoney
-  local filtered = {}
-  for _, row in ipairs(mat_list) do
-    if use_mimic and row.can_mimic then
-      d("  mimic: " .. tostring(row.ct) .. "x " .. tostring(WritWorthy.LINK["mimic"])
-        .. " instead of " .. tostring(row.link))
-    else
-      table.insert(filtered, row)
-      d("  " .. ToMoney(row:Total()) .. "g = " .. tostring(row.ct) .. "x "
-        .. ToMoney(row.mm) .. "g " .. tostring(row.link))
-    end
+  local rows = mat_list
+  if use_mimic then
+    rows = MatRow.SubstituteMimicStone(mat_list) or mat_list
   end
-  local total = MatRow.ListTotal(filtered)
+  local ToMoney = WritWorthy.Util.ToMoney
+  for _, row in ipairs(rows) do
+    local row_total = row:Total()
+    d(ToMoney(row_total) .. "g = " .. tostring(row.ct) .. "x " .. ToMoney(row.mm) .. "g " .. tostring(row.link))
+  end
+  local total = MatRow.ListTotal(rows)
   local line = ToMoney(total) .. "g total"
   if total and voucher_ct and 0 < voucher_ct then
     line = line .. string.format(" · %sg/voucher (%d vouchers)", ToMoney(total / voucher_ct), voucher_ct)

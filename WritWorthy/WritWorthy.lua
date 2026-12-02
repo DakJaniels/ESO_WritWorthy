@@ -58,7 +58,9 @@ WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
   -- UI topleft, used by WritWorthyInventoryList.
-  position = { 50, 50 }
+  position = { 50, 50 },
+  -- Right-click "print materials to chat". On until the user clears the box.
+  enable_mat_list_context = true
 }
 -- Default savedChariables: per-character saved data.
 -- Initially just data about that character's inventory.
@@ -201,7 +203,7 @@ local function tt_money(label, count, suffix)
 end
 
 -- Return the text we should add to a tooltip.
-function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
+function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct, use_mimic)
   -- No vouchers? No per-voucher cost.
   if (not voucher_ct) or (voucher_ct < 1) then
     return nil
@@ -218,6 +220,9 @@ function WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
   local mat_gold = nil
 
   if mat_list then
+    if use_mimic then
+      mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
+    end
     mat_gold = WritWorthy.MatRow.ListTotal(mat_list)
     if mat_gold then
       total_gold = total_gold + mat_gold
@@ -374,7 +379,7 @@ local function context_menu_item(inventorySlot)
 end
 
 -- Right-click "Print materials to chat" on master writs in bags/bank and the guild store.
--- Only does anything if opt dep LibCustomMenu is installed.
+-- Requires LibCustomMenu. The settings checkbox can turn the entry off without a reload.
 function WritWorthy.AddInventoryContextMenu()
   local menu = LibCustomMenu
   if not menu then
@@ -384,6 +389,9 @@ function WritWorthy.AddInventoryContextMenu()
     function(inventorySlot, slotActions)
       local item_link, unique_id, purchase_gold = context_menu_item(inventorySlot)
       if not (item_link and ITEMTYPE_MASTER_WRIT == GetItemLinkItemType(item_link)) then
+        return
+      end
+      if not WritWorthy.IsMatListContextEnabled() then
         return
       end
       AddCustomMenuItem(
@@ -396,6 +404,14 @@ function WritWorthy.AddInventoryContextMenu()
     end,
     menu.CATEGORY_LATE
   )
+end
+
+function WritWorthy.IsMatListContextEnabled()
+  local saved_variables = WritWorthy.savedVariables
+  if not saved_variables then
+    return true
+  end
+  return saved_variables.enable_mat_list_context ~= false
 end
 
 local function can_dump_matlist(enable, parser)
@@ -425,8 +441,19 @@ function WritWorthy.TooltipInsertOurText(control, item_link, purchase_gold, uniq
   if not parser then
     return
   end
+  if not unique_id and control then
+    unique_id = control.WritWorthy_UniqueId
+  end
+  local use_mimic = false
+  if unique_id and WritWorthyInventoryList then
+    use_mimic = WritWorthyInventoryList:IsUseMimic({ unique_id = unique_id })
+  end
   local voucher_ct = WritWorthy.ToVoucherCount(item_link)
-  local mat_text = WritWorthy.MatTooltipText(mat_list, purchase_gold, voucher_ct)
+  local priced_mat_list = mat_list
+  if use_mimic then
+    priced_mat_list = WritWorthy.MatRow.SubstituteMimicStone(mat_list) or mat_list
+  end
+  local mat_text = WritWorthy.MatTooltipText(priced_mat_list, purchase_gold, voucher_ct, use_mimic)
   if not mat_text then
     return
   end
@@ -435,10 +462,10 @@ function WritWorthy.TooltipInsertOurText(control, item_link, purchase_gold, uniq
   end
 
   if can_dump_matlist(WritWorthy.savedVariables.enable_mat_list_chat, parser) then
-    WritWorthy.DumpWritMats(item_link, unique_id or control.WritWorthy_UniqueId, purchase_gold)
+    WritWorthy.MatRow.ListDump(mat_list)
     --WritWorthy.KnowDump(know_list)
   end
-  local mat_have_text = WritWorthy.MatHaveCtTooltipText(mat_list)
+  local mat_have_text = WritWorthy.MatHaveCtTooltipText(priced_mat_list)
   if mat_have_text then
     control:AddLine(mat_have_text, style)
   end
@@ -670,6 +697,18 @@ function WritWorthy:CreateSettingsWindow()
     end,
     setFunc = function(e)
       self.savedVariables.enable_mat_list_chat = e
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_mat_context_title"),
+    tooltip = WW.Str("lam_mat_context_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_mat_list_context ~= false
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_mat_list_context = e
     end
   }
 

@@ -944,7 +944,11 @@ function Parser:GetSetBonus(set_id)
   end
   -- Force set name to I18N name, in case user
   -- wants EN names on a DE client.
-  r.name = WritWorthy.LibSets().GetSetName(set_id, WritWorthy.savedVariables.lang) or r.name
+  -- LibSets() is nil until set scanning has finished.
+  local lib_sets = WritWorthy.LibSets()
+  if lib_sets and lib_sets.GetSetName then
+    r.name = lib_sets.GetSetName(set_id, WritWorthy.savedVariables.lang) or r.name
+  end
 
   -- Remember the set_id because it's helpful elsewhere.
   if not r.set_id then
