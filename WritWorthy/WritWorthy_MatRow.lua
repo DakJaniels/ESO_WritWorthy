@@ -162,14 +162,14 @@ function MatRow.ListDump(mat_list, use_mimic, voucher_ct)
   local ToMoney = WritWorthy.Util.ToMoney
   for _, row in ipairs(rows) do
     local row_total = row:Total()
-    d(ToMoney(row_total) .. "g = " .. tostring(row.ct) .. "x " .. ToMoney(row.mm) .. "g " .. tostring(row.link))
+    WritWorthy.AddSystemMessage("%sg = %sx %sg %s", ToMoney(row_total), tostring(row.ct), ToMoney(row.mm), tostring(row.link))
   end
   local total = MatRow.ListTotal(rows)
   local line = ToMoney(total) .. "g total"
   if total and voucher_ct and 0 < voucher_ct then
     line = line .. string.format(" · %sg/voucher (%d vouchers)", ToMoney(total / voucher_ct), voucher_ct)
   end
-  d(line)
+  WritWorthy.AddSystemMessage(line)
   return total
 end
 

@@ -1,3 +1,7 @@
+[B]7.6.5 2026-12-02[/B] ~DakJaniels
+
+Chat messages, including the material list, slash commands, and error lines, are sent as system messages instead of debug output.
+
 [B]7.6.4 2026-12-02[/B] ~Glande-Pas
 
 Checking Use Mimic Stone prices that writ with a Crown Mimic Stone instead of the style material, in the Gold/V column, the queued and completed totals, and the tooltip.

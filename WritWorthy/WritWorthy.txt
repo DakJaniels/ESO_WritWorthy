@@ -1,6 +1,6 @@
-## Title: WritWorthy 7.6.4
-## Version: 7.6.4
-## AddOnVersion: 070604
+## Title: WritWorthy 7.6.5
+## Version: 7.6.5
+## AddOnVersion: 070605
 ## Last Updated: 2026-12-02
 ## APIVersion: 101051 101052
 ## Description: Master Writs: calculate material costs and automate crafting.

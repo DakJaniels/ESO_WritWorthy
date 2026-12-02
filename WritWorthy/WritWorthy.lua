@@ -53,7 +53,7 @@ local WW = WritWorthy
 local LAM2 = LibAddonMenu2
 
 WritWorthy.name = "WritWorthy"
-WritWorthy.version = "7.6.4"
+WritWorthy.version = "7.6.5"
 WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
@@ -339,9 +339,9 @@ function WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
     return
   end
   local mat_list, _, parser = WritWorthy.ToMatKnowList(item_link)
-  d("WritWorthy: " .. tostring(item_link))
+  WritWorthy.AddSystemMessage("WritWorthy: %s", tostring(item_link))
   if not (parser and mat_list) then
-    d("  " .. tostring((parser and parser.mat_list_fail_reason) or WW.Str("err_could_not_parse")))
+    WritWorthy.AddSystemMessage("  %s", tostring((parser and parser.mat_list_fail_reason) or WW.Str("err_could_not_parse")))
     return
   end
   local use_mimic = false
@@ -356,7 +356,7 @@ function WritWorthy.DumpWritMats(item_link, unique_id, purchase_gold)
     if voucher_ct and 0 < voucher_ct then
       line = line .. string.format(" · %sg/voucher", Util.ToMoney(total / voucher_ct))
     end
-    d(line)
+    WritWorthy.AddSystemMessage(line)
   end
 end
 
@@ -515,7 +515,7 @@ function WritWorthy.KnowDump(know_list)
   end
   local elements = {}
   for i, know in ipairs(know_list) do
-    d(know:DebugText())
+    WritWorthy.AddSystemMessage(know:DebugText())
   end
   return table.concat(elements, "\n")
 end
@@ -917,11 +917,11 @@ end
 function WritWorthy.SlashCommand(arg1)
   arg1 = arg1:lower() -- Normalize input to lowercase
   if arg1 == WW.Str("slash_discover"):lower() then
-    d("|c999999WritWorthy: " .. WW.Str("status_discover") .. "|r")
+    WritWorthy.AddSystemMessage("|c999999WritWorthy: %s|r", WW.Str("status_discover"))
     WritWorthy.Smithing.Discover()
     WritWorthy.DiscoverI18N()
   elseif arg1 == WW.Str("slash_forget"):lower() then
-    d("|c999999WritWorthy: " .. WW.Str("status_forget") .. "|r")
+    WritWorthy.AddSystemMessage("|c999999WritWorthy: %s|r", WW.Str("status_forget"))
     WritWorthy.Forget()
   elseif arg1 == WW.Str("slash_port"):lower() then
     WritWorthy.Port()
@@ -933,12 +933,10 @@ function WritWorthy.SlashCommand(arg1)
       local vc = WritWorthy.ToVoucherCount(mw.item_link)
       voucher_ct = voucher_ct + vc
     end
-    d(
-      string.format(
-        "|c999999WritWorthy: " .. WW.Str("count_writs_vouchers") .. "|r",
-        mw_ct,
-        Util.ToMoney(voucher_ct)
-      )
+    WritWorthy.AddSystemMessage(
+      "|c999999WritWorthy: " .. WW.Str("count_writs_vouchers") .. "|r",
+      mw_ct,
+      Util.ToMoney(voucher_ct)
     )
   elseif arg1 == WW.Str("slash_auto"):lower() then
     if WritWorthy_AutoQuest then
