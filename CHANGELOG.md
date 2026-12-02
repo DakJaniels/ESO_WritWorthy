@@ -1,3 +1,9 @@
+[B]7.6.4 2026-12-02[/B] ~DakJaniels
+
+Checking Use Mimic Stone prices that writ with a Crown Mimic Stone instead of the style material, in the Gold/V column, the queued and completed totals, and the tooltip. Thanks Glande-Pas!
+Right-click a master writ to print its materials and prices to chat. Bag, bank, and guild store also need LibCustomMenu. A new setting turns this entry off.
+Set names wait until LibSets has finished loading.
+
 [B]7.6.3 2026-11-15[/B] ~DakJaniels
 
 Holiday writ tooltips show material cost, cost per voucher, and missing ingredients like master writs.
