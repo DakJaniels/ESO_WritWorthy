@@ -1,6 +1,6 @@
-[B]7.6.4 2026-12-02[/B] ~DakJaniels
+[B]7.6.4 2026-12-02[/B] ~Glande-Pas
 
-Checking Use Mimic Stone prices that writ with a Crown Mimic Stone instead of the style material, in the Gold/V column, the queued and completed totals, and the tooltip. Thanks Glande-Pas!
+Checking Use Mimic Stone prices that writ with a Crown Mimic Stone instead of the style material, in the Gold/V column, the queued and completed totals, and the tooltip.
 Right-click a master writ to print its materials and prices to chat. Bag, bank, and guild store also need LibCustomMenu. A new setting turns this entry off.
 Set names wait until LibSets has finished loading.
 
