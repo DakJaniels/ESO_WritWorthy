@@ -53,14 +53,19 @@ local WW = WritWorthy
 local LAM2 = LibAddonMenu2
 
 WritWorthy.name = "WritWorthy"
-WritWorthy.version = "7.6.6"
+WritWorthy.version = "7.6.7"
 WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
   -- UI topleft, used by WritWorthyInventoryList.
   position = { 50, 50 },
   -- Right-click "print materials to chat". On until the user clears the box.
-  enable_mat_list_context = true
+  enable_mat_list_context = true,
+  -- Food, drink, potions and poisons already in the backpack count toward
+  -- writs only when the user opts in. Off: always craft the full amount.
+  enable_count_backpack_consumables = false,
+  -- Ct column (items still to craft) in the window. Hidden until the user opts in.
+  enable_show_ct_column = false
 }
 -- Default savedChariables: per-character saved data.
 -- Initially just data about that character's inventory.
@@ -556,8 +561,15 @@ function WritWorthy:ScanInventoryForMasterWrits()
   local crafted_slot_list = WritWorthy.ResultOwned.CollectPlayerCraftedBackpackSlots()
   for _, inventory_data in ipairs(result_list) do
     local parser = inventory_data.parser
-    if parser.SetOwnedCount and parser.DoesResultItemMatch then
-      parser:SetOwnedCount(WritWorthy.ResultOwned.ClaimMatchingSlots(crafted_slot_list, parser))
+    parser.backpack_claimed_count = 0
+    parser.backpack_claimed_link = nil
+    if
+    parser.SetOwnedCount and parser.DoesResultItemMatch and
+      WritWorthy.ResultOwned.ShouldCountBackpack(parser)
+    then
+      local claimed_count = WritWorthy.ResultOwned.ClaimMatchingSlots(crafted_slot_list, parser)
+      parser:SetOwnedCount(claimed_count)
+      parser.backpack_claimed_count = claimed_count
     end
     local llc_req = {}
     if parser.ToDolRequest then
@@ -638,7 +650,14 @@ function WritWorthy.TooltipInterceptInstall()
     SetupTradingHouseItemTooltipHook()
   end
 
-  local function SetupGamepadTooltip()
+  local gamepad_hooks_installed = false
+
+  local function InstallGamepadTooltipHooks()
+    if gamepad_hooks_installed then
+      return
+    end
+    gamepad_hooks_installed = true
+
     local leftGamepadTooltip = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_LEFT_TOOLTIP)
     ZO_PostHook(
       leftGamepadTooltip,
@@ -649,9 +668,41 @@ function WritWorthy.TooltipInterceptInstall()
         self:AddSection(section)
       end
     )
+
+    if GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS then
+      ZO_PostHook(
+        GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS,
+        "UpdateItemSelectedTooltip",
+        function(self, itemData)
+          if itemData and itemData.itemLink then
+            local rightGamepadTooltip = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_RIGHT_TOOLTIP)
+            local section = rightGamepadTooltip:AcquireSection(rightGamepadTooltip:GetStyle("bodySection"))
+            WritWorthy.TooltipInsertOurText(
+              section,
+              itemData.itemLink,
+              itemData.purchasePrice,
+              nil,
+              rightGamepadTooltip:GetStyle("bodyDescription")
+            )
+            rightGamepadTooltip:AddSection(section)
+          end
+        end
+      )
+    end
   end
 
-  SetupGamepadTooltip()
+  if IsInGamepadPreferredMode() then
+    InstallGamepadTooltipHooks()
+  end
+  EVENT_MANAGER:RegisterForEvent(
+    WritWorthy.name .. "_GamepadTooltips",
+    EVENT_GAMEPAD_PREFERRED_MODE_CHANGED,
+    function(_, gamepadPreferred)
+      if gamepadPreferred then
+        InstallGamepadTooltipHooks()
+      end
+    end
+  )
 end
 
 -- UI ------------------------------------------------------------------------
@@ -782,6 +833,39 @@ function WritWorthy:CreateSettingsWindow()
     end,
     setFunc = function(e)
       self.savedVariables.enable_banked_vouchers = e
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_count_backpack_consumables_title"),
+    tooltip = WW.Str("lam_count_backpack_consumables_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_count_backpack_consumables == true
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_count_backpack_consumables = e
+      if WritWorthyInventoryList.singleton then
+        WritWorthyInventoryList.singleton:BuildMasterlist()
+        WritWorthyInventoryList.singleton:Refresh()
+      end
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_show_ct_column_title"),
+    tooltip = WW.Str("lam_show_ct_column_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_show_ct_column == true
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_show_ct_column = e
+      WritWorthyInventoryList.ApplyCraftCtColumn()
+      if WritWorthyInventoryList.singleton then
+        WritWorthyInventoryList.singleton:UpdateAllCellWidths()
+        WritWorthyInventoryList.singleton:Refresh()
+      end
     end
   }
 

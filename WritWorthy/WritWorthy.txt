@@ -1,13 +1,13 @@
-## Title: WritWorthy 7.6.6
-## Version: 7.6.6
-## AddOnVersion: 070606
-## Last Updated: 2026-12-04
+## Title: WritWorthy 7.6.7
+## Version: 7.6.7
+## AddOnVersion: 070607
+## Last Updated: 2026-12-13
 ## APIVersion: 101051 101052
 ## Description: Master Writs: calculate material costs and automate crafting.
 ## Author: ziggr, |cff9b15Sharlikran|r, DakJaniels
 ## Contributors: Dolgubon Friday-The13-rus Sharlikran
 ## SavedVariables: WritWorthyVars
-## DependsOn: LibAddonMenu-2.0>=43 LibPrice>=70530 LibLazyCrafting>=4038 LibSets>=9020 LibCharacterKnowledge>=300040
+## DependsOn: LibAddonMenu-2.0>=43 LibPrice>=70550 LibLazyCrafting>=4042 LibSets>=9040 LibCharacterKnowledge>=301050
 ## OptionalDependsOn: LibCustomMenu AwesomeGuildStore LibSlashCommander LibDebugLogger HomeStationMarker
 
 # Gamepad UI tooltip hook added by Friday-The13-rus

@@ -175,6 +175,8 @@ function Parser:ParseItemLink(item_link)
   if not self.needed_count or self.needed_count < 1 then
     return nil
   end
+  -- Food and drink: only counted from the backpack when the user opts in.
+  self.result_is_consumable = true
   self:SetOwnedCount(0)
   return self
 end

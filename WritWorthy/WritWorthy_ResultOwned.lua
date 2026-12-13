@@ -84,7 +84,7 @@ function ResultOwned.CollectPlayerCraftedBackpackSlots()
   for slot_index = 0, GetBagSize(BAG_BACKPACK) do
     local item_link = GetItemLink(BAG_BACKPACK, slot_index, LINK_STYLE_DEFAULT)
     if item_link ~= "" and ResultOwned.IsResultCraftedByPlayer(BAG_BACKPACK, slot_index, item_link) then
-      local stack_count = GetSlotStackSize(BAG_BACKPACK, slot_index) or 0
+      local stack_count = GetSlotStackSize(BAG_BACKPACK, slot_index)
       if 0 < stack_count then
         table.insert(
           slot_list,
@@ -100,6 +100,16 @@ function ResultOwned.CollectPlayerCraftedBackpackSlots()
     end
   end
   return slot_list
+end
+
+-- Should this writ's result be counted from the backpack?
+-- Food, drink, potions and poisons are consumables the player may be holding
+-- for their own use, so they count only when the user turns the setting on.
+function ResultOwned.ShouldCountBackpack(parser)
+  if not parser.result_is_consumable then
+    return true
+  end
+  return WritWorthy.savedVariables.enable_count_backpack_consumables == true
 end
 
 -- Claim up to parser.needed_count matching stacks. Returns owned_count.
@@ -118,6 +128,10 @@ function ResultOwned.ClaimMatchingSlots(slot_list, parser)
       slot_row.remaining = slot_row.remaining - claimed_count
       owned_count = owned_count + claimed_count
       still_to_claim = still_to_claim - claimed_count
+      -- Remember one claimed item so the user can be told what was used.
+      if not parser.backpack_claimed_link then
+        parser.backpack_claimed_link = slot_row.item_link
+      end
     end
   end
   return owned_count

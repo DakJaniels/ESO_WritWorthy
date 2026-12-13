@@ -425,6 +425,8 @@ function Parser:ParseItemLink(item_link)
   if self.is_poison then
     self.result_per_craft = 16
   end
+  -- Potions and poisons: only counted from the backpack when the user opts in.
+  self.result_is_consumable = true
   self:SetOwnedCount(0)
   return self
 end

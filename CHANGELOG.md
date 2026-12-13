@@ -1,3 +1,11 @@
+[B]7.6.7 2026-12-13[/B] ~DakJaniels
+
+Food, drink, potions and poisons in your backpack no longer count toward writs by default, so writs for them always craft the full amount. This changes the 7.6.2 and 7.6.3 holiday writ behavior. New setting: Count crafted food, drink and potions in backpack turns the old behavior back on; the Ct tooltip, the completed writ tooltip and one chat line per writ say which items were used.
+The Ct column is now hidden by default. New setting: Show Ct column in window.
+Added fallback prices for 19 newer materials, so they still show a price without a pricing addon. Added 53 style stones to the material link table, and fixed the malformed Winter's Grave Tongue link.
+Fixed Use Mimic Stone writs showing ?g for their price. The Crown Mimic Stone has no gold price, so it now counts as 0 gold. Thanks for reporting GlandePas!
+Gamepad tooltip hooks are only installed when gamepad mode is used. Added the writ cost tooltip to the gamepad guild store search results. Fixed a missing button texture. Now requires LibPrice 70550, LibLazyCrafting 4042, LibSets 9040 and LibCharacterKnowledge 301050 or newer.
+
 [B]7.6.6 2026-12-04[/B] ~DakJaniels
 
 The Ct column and backpack ownership now apply to all writs, not only holiday writs. Result items crafted by this character in the backpack reduce Ct, can mark the writ completed, and shrink the remaining craft queue.
