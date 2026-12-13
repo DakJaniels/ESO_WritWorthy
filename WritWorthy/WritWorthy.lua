@@ -53,7 +53,7 @@ local WW = WritWorthy
 local LAM2 = LibAddonMenu2
 
 WritWorthy.name = "WritWorthy"
-WritWorthy.version = "7.6.5"
+WritWorthy.version = "7.6.6"
 WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
@@ -532,8 +532,6 @@ function WritWorthy:ScanInventoryForMasterWrits()
   -- to avoid scroll blindness
   local save_mat_list_chat = self.savedVariables.enable_mat_list_chat
   self.savedVariables.enable_mat_list_chat = nil
-  -- requested_item_id -> backpack result items not yet claimed by a holiday writ
-  local holiday_backpack_unclaimed = {}
   for _, bag_id in ipairs(bag_list) do
     local slot_ct = GetBagSize(bag_id)
     for slot_index = 0, slot_ct do
@@ -542,28 +540,31 @@ function WritWorthy:ScanInventoryForMasterWrits()
       if not (parser and parser:ParseItemLink(item_link)) then
         parser = nil
       end
-      if parser and parser.class == WritWorthy.Holiday.Parser.class then
-        local unclaimed_count = holiday_backpack_unclaimed[parser.requested_item_id] or parser.backpack_count
-        local claimed_count = zo_min(unclaimed_count, parser.needed_count)
-        parser:SetOwnedCount(claimed_count)
-        holiday_backpack_unclaimed[parser.requested_item_id] = unclaimed_count - claimed_count
-      end
       if parser then
         local unique_id = WritWorthy.UniqueID(bag_id, slot_index)
-        local llc_req = {}
-        if parser.ToDolRequest then
-          llc_req = parser:ToDolRequest(unique_id) or {}
-        end
         local inventory_data = {
           item_link = item_link,
           parser = parser,
-          unique_id = unique_id,
-          llc_func = llc_req["function"],
-          llc_args = llc_req.args
+          unique_id = unique_id
         }
         table.insert(result_list, inventory_data)
       end
     end
+  end
+  -- Claim crafted-by-this-character backpack results across writs,
+  -- then build LLC requests from the remaining craft counts.
+  local crafted_slot_list = WritWorthy.ResultOwned.CollectPlayerCraftedBackpackSlots()
+  for _, inventory_data in ipairs(result_list) do
+    local parser = inventory_data.parser
+    if parser.SetOwnedCount and parser.DoesResultItemMatch then
+      parser:SetOwnedCount(WritWorthy.ResultOwned.ClaimMatchingSlots(crafted_slot_list, parser))
+    end
+    local llc_req = {}
+    if parser.ToDolRequest then
+      llc_req = parser:ToDolRequest(inventory_data.unique_id) or {}
+    end
+    inventory_data.llc_func = llc_req["function"]
+    inventory_data.llc_args = llc_req.args
   end
   -- Restore mat list to chat setting now that we're
   -- done with chat-flooding scan.

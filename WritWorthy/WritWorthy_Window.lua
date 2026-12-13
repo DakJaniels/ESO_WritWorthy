@@ -687,7 +687,7 @@ function WritWorthyInventoryList:IsUseMimic(inventory_data)
 end
 
 function WritWorthyInventoryList:IsCompleted(inventory_data)
-  -- A holiday writ whose result items are already in the backpack.
+  -- A writ whose result items (crafted by this character) already cover it.
   if inventory_data and inventory_data.parser and inventory_data.parser.still_needed_count == 0 then
     return true
   end
@@ -909,9 +909,10 @@ function WritWorthyInventoryList:PopulateUIFields(inventory_data)
       inventory_data.ui_type = GetString("SI_ITEMTYPE", parser.requested_item_type)
     end
     inventory_data.ui_detail1 = parser.requested_item_name
-    inventory_data.ui_craft_ct = parser.still_needed_count or 0
   end
-  if inventory_data.ui_craft_ct == nil then
+  if parser.still_needed_count ~= nil then
+    inventory_data.ui_craft_ct = parser.still_needed_count
+  else
     inventory_data.ui_craft_ct = -1
   end
   -- Since the point of these UI fields is to  drive the

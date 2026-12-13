@@ -1,3 +1,7 @@
+[B]7.6.6 2026-12-04[/B] ~DakJaniels
+
+The Ct column and backpack ownership now apply to all writs, not only holiday writs. Result items crafted by this character in the backpack reduce Ct, can mark the writ completed, and shrink the remaining craft queue.
+
 [B]7.6.5 2026-12-02[/B] ~DakJaniels
 
 Chat messages, including the material list, slash commands, and error lines, are sent as system messages instead of debug output.

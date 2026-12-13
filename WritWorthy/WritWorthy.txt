@@ -1,7 +1,7 @@
-## Title: WritWorthy 7.6.5
-## Version: 7.6.5
-## AddOnVersion: 070605
-## Last Updated: 2026-12-02
+## Title: WritWorthy 7.6.6
+## Version: 7.6.6
+## AddOnVersion: 070606
+## Last Updated: 2026-12-04
 ## APIVersion: 101051 101052
 ## Description: Master Writs: calculate material costs and automate crafting.
 ## Author: ziggr, |cff9b15Sharlikran|r, DakJaniels
@@ -91,6 +91,7 @@ WritWorthy_Util.lua
 WritWorthy_Log.lua
 WritWorthy_Know.lua
 WritWorthy_RequiredSkill.lua
+WritWorthy_ResultOwned.lua
 WritWorthy_Smithing.lua
 WritWorthy_Alchemy.lua
 WritWorthy_Enchanting.lua
