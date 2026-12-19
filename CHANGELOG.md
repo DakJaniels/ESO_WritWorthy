@@ -1,3 +1,10 @@
+[B]7.6.8 2026-12-19[/B] ~DakJaniels
+
+Fixed "WritWorthy: Could not parse." on Imperial and Deep Winter charity writs, other holiday writs, and master provisioning writs on characters that do not know the recipe. The tooltip shows materials and "recipe not known" again. Holiday writs are now read from the recipe or furnishing plan item through LibCharacterKnowledge, the same way master provisioning writs are.
+When you do not know the recipe or furnishing plan, the tooltip can name the item that teaches it, for example "Recipe not known: [Diagram: Rough Cup, Empty]". The recipe item uses its quality color. New setting: Show recipe item in tooltip, off by default.
+Material rows in the tooltip can show the material's icon. New setting: Show ingredient icons in tooltip, off by default.
+Tooltip material names use the item's quality color.
+
 [B]7.6.7 2026-12-13[/B] ~DakJaniels
 
 Food, drink, potions and poisons in your backpack no longer count toward writs by default, so writs for them always craft the full amount. This changes the 7.6.2 and 7.6.3 holiday writ behavior. New setting: Count crafted food, drink and potions in backpack turns the old behavior back on; the Ct tooltip, the completed writ tooltip and one chat line per writ say which items were used.
